@@ -82,10 +82,11 @@
   .mood-row{display:flex; flex-wrap:wrap; gap:.5rem}
   .mood-btn{
     border:1.5px solid var(--mc-line, var(--line)); background:var(--card); color:var(--mc, var(--ink));
-    border-radius:999px; padding:.55rem 1.15rem; font-weight:700;
-    display:inline-flex; align-items:center; min-height:2.9rem;
+    border-radius:999px; padding:.38rem .85rem; font-weight:700;
+    display:inline-flex; align-items:center; min-height:2.35rem;
   }
   .mood-name{font-size:.98rem; line-height:1}
+  .mood-btn .mood-name{font-size:.83rem}
   .mood-btn[aria-pressed="true"]{
     border-color:var(--mc, var(--accent)); background:var(--mc-bg, var(--soft)); color:var(--mc, var(--accent-deep));
     box-shadow:inset 0 0 0 1.5px var(--mc, var(--accent)); font-weight:800;
@@ -542,8 +543,7 @@
     $("memoryText").textContent = e.text;
     var meta = $("memoryMeta");
     meta.innerHTML = "";
-    meta.appendChild(document.createTextNode(fmtDate(memoryKey) + " ·"));
-    meta.appendChild(makeMoodName(e.mood));
+    meta.appendChild(document.createTextNode(fmtDate(memoryKey)));
     card.hidden = false;
     $("memoryBtn").style.display = keys.length > 1 ? "" : "none";
   }
@@ -580,11 +580,12 @@
         if (k === todayKey) btn.classList.add("today");
         if (k === selectedKey) btn.classList.add("selected");
         var entry = store.entries[k];
-        btn.setAttribute("aria-label", fmtDate(k) + (entry ? " · 기분 " + entry.mood : ""));
+        var showMood = entry && k === todayKey;
+        btn.setAttribute("aria-label", fmtDate(k) + (showMood ? " · 기분 " + entry.mood : ""));
         var num = document.createElement("span");
         num.textContent = day;
         btn.appendChild(num);
-        if (entry) {
+        if (showMood) {
           var moodText = document.createElement("span");
           moodText.className = "cal-mood mood-" + moodKey(entry.mood);
           moodText.textContent = entry.mood;
@@ -701,8 +702,7 @@
       var btn = document.createElement("button");
       btn.type = "button"; btn.className = "entry";
       var dateLine = document.createElement("span"); dateLine.className = "entry-date";
-      dateLine.appendChild(document.createTextNode(fmtDate(k) + " · "));
-      dateLine.appendChild(makeMoodName(e.mood));
+      dateLine.appendChild(document.createTextNode(fmtDate(k)));
       var text = document.createElement("div"); text.className = "entry-text"; text.textContent = e.text;
       btn.appendChild(dateLine); btn.appendChild(text);
       btn.addEventListener("click", function(){
