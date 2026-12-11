@@ -172,7 +172,6 @@
   }
   .entry:last-child{border-bottom:none}
   .entry-date{font-size:.82rem; color:var(--sub); font-weight:700; display:flex; align-items:center; gap:.42rem}
-  .entry-date .mood-icon{font-size:1.2rem}
   .entry-text{font-size:1rem; margin-top:.18rem; line-height:1.55; word-break:keep-all}
 
   .download-btn{
@@ -192,6 +191,21 @@
   @media (prefers-color-scheme: dark){ .toast{background:var(--soft); color:var(--ink)} }
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
   @media (prefers-reduced-motion: reduce){ .toast{transition:none} }
+
+  /* 기분 얼굴 아이콘 (직접 그린 SVG) */
+  .mood-icon{display:inline-flex; flex:none; line-height:0; font-size:2rem}
+  .mood-icon svg{width:1em; height:1em; display:block}
+  .mood-face{fill:var(--soft2); stroke:var(--accent); stroke-width:2.6}
+  .mood-feature{fill:none; stroke:var(--accent-deep); stroke-width:2.8; stroke-linecap:round; stroke-linejoin:round}
+  .mood-dot{fill:var(--accent-deep)}
+  .mood-cheek{fill:var(--soft)}
+  .mood-drop{fill:var(--accent)}
+  .mood-mouth-fill{fill:var(--accent-deep)}
+  .memory-meta .mood-icon{font-size:1.55rem}
+  .cal-day .mood-icon{font-size:1.35rem}
+  .sum-row .mood-icon{font-size:1.7rem}
+  .sum-row .name{width:5.4rem}
+  .filter-btn .mood-icon{font-size:1.6rem}
 </style>
 </head>
 <body>
@@ -272,11 +286,11 @@
   "use strict";
   var KEY = "nayi-haru-v1";
   var MOODS = [
-    {name:"좋음", icon:"😄", color:"#e8a13a"},
-    {name:"평온", icon:"😌", color:"#5da88a"},
-    {name:"보통", icon:"😐", color:"#9a86c8"},
-    {name:"지침", icon:"😫", color:"#6b8fc7"},
-    {name:"힘듦", icon:"😢", color:"#c96a7a"}
+    {name:"좋음", color:"#e8a13a"},
+    {name:"평온", color:"#5da88a"},
+    {name:"보통", color:"#9a86c8"},
+    {name:"지침", color:"#6b8fc7"},
+    {name:"힘듦", color:"#c96a7a"}
   ];
   var DOW = ["일","월","화","수","목","금","토"];
 
@@ -292,15 +306,46 @@
     for (var i=0;i<MOODS.length;i++) if (MOODS[i].name===name) return MOODS[i].color;
     return "#9a86c8";
   }
-  function moodIcon(name){
-    for (var i=0;i<MOODS.length;i++) if (MOODS[i].name===name) return MOODS[i].icon;
-    return "😐";
-  }
+  /* 기분 얼굴: 같은 동그라미·같은 선 굵기로 표정만 다르게 그린 SVG */
+  var MOOD_CHEEKS =
+    '<ellipse class="mood-cheek" cx="14.5" cy="28" rx="3.4" ry="2.2"/>' +
+    '<ellipse class="mood-cheek" cx="33.5" cy="28" rx="3.4" ry="2.2"/>';
+  var MOOD_FACES = {
+    "좋음":
+      '<path class="mood-feature" d="M14 20.5 Q17 16.5 20 20.5"/>' +
+      '<path class="mood-feature" d="M28 20.5 Q31 16.5 34 20.5"/>' +
+      '<path class="mood-mouth-fill" d="M16.5 26.5 Q24 37 31.5 26.5 Q24 30.5 16.5 26.5 Z"/>',
+    "평온":
+      '<path class="mood-feature" d="M14 20 Q17 22.8 20 20"/>' +
+      '<path class="mood-feature" d="M28 20 Q31 22.8 34 20"/>' +
+      '<path class="mood-feature" d="M19.5 28.5 Q24 32 28.5 28.5"/>',
+    "보통":
+      '<circle class="mood-dot" cx="17" cy="20.5" r="2.1"/>' +
+      '<circle class="mood-dot" cx="31" cy="20.5" r="2.1"/>' +
+      '<path class="mood-feature" d="M19.5 30 H28.5"/>',
+    "지침":
+      '<path class="mood-feature" d="M14 19.5 L20 21.5"/>' +
+      '<path class="mood-feature" d="M28 21.5 L34 19.5"/>' +
+      '<path class="mood-feature" d="M19 31 Q21.5 29.3 24 31 Q26.5 32.7 29 31"/>' +
+      '<path class="mood-drop" d="M37 9.5 C35.6 11.8 35.2 13.4 37 14.8 C38.8 13.4 38.4 11.8 37 9.5 Z"/>',
+    "힘듦":
+      '<path class="mood-feature" d="M13.5 17.5 L20 15"/>' +
+      '<path class="mood-feature" d="M28 15 L34.5 17.5"/>' +
+      '<circle class="mood-dot" cx="17" cy="21.5" r="2.1"/>' +
+      '<circle class="mood-dot" cx="31" cy="21.5" r="2.1"/>' +
+      '<path class="mood-feature" d="M17.5 33.5 Q24 27 30.5 33.5"/>' +
+      '<path class="mood-drop" d="M36 23.5 C34.7 25.7 34.4 27.2 36 28.5 C37.6 27.2 37.3 25.7 36 23.5 Z"/>'
+  };
   function makeMoodIcon(name){
     var icon = document.createElement("span");
     icon.className = "mood-icon";
     icon.setAttribute("aria-hidden", "true");
-    icon.textContent = moodIcon(name);
+    icon.innerHTML =
+      '<svg viewBox="0 0 48 48" focusable="false">' +
+      '<circle class="mood-face" cx="24" cy="24" r="20"/>' +
+      MOOD_CHEEKS +
+      (MOOD_FACES[name] || MOOD_FACES["보통"]) +
+      '</svg>';
     return icon;
   }
   function makeMoodName(name){
@@ -682,7 +727,6 @@
       var btn = document.createElement("button");
       btn.type = "button"; btn.className = "entry";
       var dateLine = document.createElement("span"); dateLine.className = "entry-date";
-      dateLine.appendChild(makeMoodIcon(e.mood));
       dateLine.appendChild(document.createTextNode(fmtDate(k) + " · " + e.mood));
       var text = document.createElement("div"); text.className = "entry-text"; text.textContent = e.text;
       btn.appendChild(dateLine); btn.appendChild(text);
