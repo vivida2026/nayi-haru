@@ -81,15 +81,14 @@
   .mood-label{font-size:.88rem; color:var(--sub); margin:1rem 0 .45rem; font-weight:600}
   .mood-row{display:flex; flex-wrap:wrap; gap:.5rem}
   .mood-btn{
-    border:1.5px solid var(--line); background:var(--card); color:var(--ink);
-    border-radius:999px; padding:.5rem 1rem .5rem .8rem; font-weight:600;
-    display:inline-flex; align-items:center; gap:.42rem; min-height:3.1rem;
+    border:1.5px solid var(--mc-line, var(--line)); background:var(--card); color:var(--mc, var(--ink));
+    border-radius:999px; padding:.55rem 1.15rem; font-weight:700;
+    display:inline-flex; align-items:center; min-height:2.9rem;
   }
-  .mood-icon{font-size:1.6rem; line-height:1; flex:none}
-  .mood-name{font-size:.86rem; line-height:1}
+  .mood-name{font-size:.98rem; line-height:1}
   .mood-btn[aria-pressed="true"]{
-    border-color:var(--accent); background:var(--soft); color:var(--accent-deep);
-    box-shadow:inset 0 0 0 1.5px var(--accent);
+    border-color:var(--mc, var(--accent)); background:var(--mc-bg, var(--soft)); color:var(--mc, var(--accent-deep));
+    box-shadow:inset 0 0 0 1.5px var(--mc, var(--accent)); font-weight:800;
   }
   .actions{display:flex; gap:.55rem; margin-top:1.05rem}
   .save-btn{
@@ -120,7 +119,10 @@
   .memory-card{background:var(--soft2)}
   .memory-text{font-size:1.08rem; line-height:1.65; margin:.2rem 0 .5rem; word-break:keep-all}
   .memory-meta{font-size:.88rem; color:var(--sub); display:flex; align-items:center; gap:.4rem; flex-wrap:wrap}
-  .memory-meta .mood-icon{font-size:1.3rem}
+  .memory-meta .mood-name{
+    color:var(--mc, var(--accent-deep)); background:var(--mc-bg, var(--soft));
+    border-radius:999px; padding:.22rem .65rem; font-size:.85rem; font-weight:700;
+  }
   .memory-card[hidden]{display:none}
 
   /* calendar */
@@ -135,10 +137,15 @@
   .cal-dow.sun{color:var(--danger)}
   .cal-day{
     position:relative; border:none; background:transparent; color:var(--ink);
-    border-radius:.7rem; min-height:3.45rem; font-size:.95rem; padding:.35rem 0 .4rem;
+    border-radius:.7rem; min-height:3.3rem; font-size:.95rem; padding:.35rem 0 .4rem;
     display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:.12rem;
   }
-  .cal-day .mood-icon{font-size:1.12rem}
+  .cal-mood{
+    font-size:.68rem; font-weight:700; line-height:1.25; color:var(--mc, var(--accent-deep));
+    background:var(--mc-bg, var(--soft)); border-radius:999px; padding:.08rem .42rem;
+  }
+  .cal-day.selected .cal-mood{background:rgba(255,255,255,.25); color:inherit}
+  @media (prefers-color-scheme: dark){ .cal-day.selected .cal-mood{background:rgba(36,27,56,.18)} }
   .cal-day.today{box-shadow:inset 0 0 0 1.5px var(--accent); font-weight:800}
   .cal-day.selected{background:var(--accent); color:#fff; font-weight:800}
   @media (prefers-color-scheme: dark){ .cal-day.selected{color:#241b38} }
@@ -147,9 +154,12 @@
 
   /* summary */
   .sum-row{display:flex; align-items:center; gap:.6rem; margin-top:.65rem; font-size:.92rem}
-  .sum-row .name{width:4.7rem; flex:none; display:inline-flex; align-items:center; gap:.45rem; font-weight:600}
-  .sum-row .mood-icon{font-size:1.45rem}
-  .sum-row .mood-name{font-size:.88rem}
+  .sum-row .name{
+    width:3.7rem; flex:none; display:inline-flex; align-items:center; justify-content:center;
+    font-weight:700; color:var(--mc, var(--accent-deep)); background:var(--mc-bg, var(--soft));
+    border-radius:999px; padding:.3rem 0;
+  }
+  .sum-row .mood-name{font-size:.9rem}
   .sum-bar{flex:1; height:.65rem; background:var(--soft2); border-radius:999px; overflow:hidden}
   .sum-fill{height:100%; border-radius:999px; min-width:0}
   .sum-row .count{width:2.6rem; text-align:right; color:var(--sub); flex:none}
@@ -158,13 +168,16 @@
   /* list */
   .filter-row{display:flex; flex-wrap:wrap; gap:.45rem; margin-bottom:.4rem}
   .filter-btn{
-    border:1.5px solid var(--line); background:var(--card); color:var(--ink);
-    border-radius:999px; padding:.42rem .9rem; font-weight:600; min-height:2.8rem;
-    display:inline-flex; align-items:center; gap:.4rem;
+    border:1.5px solid var(--mc-line, var(--line)); background:var(--card); color:var(--mc, var(--ink));
+    border-radius:999px; padding:.45rem 1rem; font-weight:700; min-height:2.7rem;
+    display:inline-flex; align-items:center;
   }
-  .filter-btn .mood-icon{font-size:1.35rem}
-  .filter-btn .mood-name{font-size:.88rem}
+  .filter-btn .mood-name{font-size:.92rem}
   .filter-btn[aria-pressed="true"]{background:var(--accent); color:#fff; border-color:var(--accent)}
+  .filter-btn[data-filter]:not([data-filter="전체"])[aria-pressed="true"]{
+    background:var(--mc-bg, var(--soft)); color:var(--mc, var(--accent-deep));
+    border-color:var(--mc, var(--accent)); box-shadow:inset 0 0 0 1.5px var(--mc, var(--accent));
+  }
   @media (prefers-color-scheme: dark){ .filter-btn[aria-pressed="true"]{color:#241b38} }
   .entry{
     display:block; width:100%; text-align:left; border:none; background:transparent; color:var(--ink);
@@ -192,20 +205,20 @@
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
   @media (prefers-reduced-motion: reduce){ .toast{transition:none} }
 
-  /* 기분 얼굴 아이콘 (직접 그린 SVG) */
-  .mood-icon{display:inline-flex; flex:none; line-height:0; font-size:2rem}
-  .mood-icon svg{width:1em; height:1em; display:block}
-  .mood-face{fill:var(--soft2); stroke:var(--accent); stroke-width:2.6}
-  .mood-feature{fill:none; stroke:var(--accent-deep); stroke-width:2.8; stroke-linecap:round; stroke-linejoin:round}
-  .mood-dot{fill:var(--accent-deep)}
-  .mood-cheek{fill:var(--soft)}
-  .mood-drop{fill:var(--accent)}
-  .mood-mouth-fill{fill:var(--accent-deep)}
-  .memory-meta .mood-icon{font-size:1.55rem}
-  .cal-day .mood-icon{font-size:1.35rem}
-  .sum-row .mood-icon{font-size:1.7rem}
-  .sum-row .name{width:5.4rem}
-  .filter-btn .mood-icon{font-size:1.6rem}
+  /* 기분별 글씨·배경 색 (아이콘 없이 글씨로만 구분) */
+  .mood-good{--mc:#a96f14; --mc-bg:#fdf2dd; --mc-line:#eed3a0}
+  .mood-calm{--mc:#357a5c; --mc-bg:#e6f4ec; --mc-line:#bfe0cf}
+  .mood-normal{--mc:#6d5a9e; --mc-bg:#efe9f9; --mc-line:#d9cdf0}
+  .mood-tired{--mc:#456a9e; --mc-bg:#e8eff8; --mc-line:#c3d4ea}
+  .mood-hard{--mc:#a94a5c; --mc-bg:#fbecef; --mc-line:#efc3cb}
+  @media (prefers-color-scheme: dark){
+    .mood-good{--mc:#f2c169; --mc-bg:#3d3220; --mc-line:#6b5836}
+    .mood-calm{--mc:#7fc9a8; --mc-bg:#22382f; --mc-line:#3d6653}
+    .mood-normal{--mc:#c3b2e8; --mc-bg:#332a47; --mc-line:#55447f}
+    .mood-tired{--mc:#93b8e0; --mc-bg:#26344a; --mc-line:#43597a}
+    .mood-hard{--mc:#e79dab; --mc-bg:#3f2830; --mc-line:#6e4550}
+  }
+  .entry-date .mood-name{color:var(--mc, var(--sub)); font-size:.82rem}
 </style>
 </head>
 <body>
@@ -286,11 +299,11 @@
   "use strict";
   var KEY = "nayi-haru-v1";
   var MOODS = [
-    {name:"좋음", color:"#e8a13a"},
-    {name:"평온", color:"#5da88a"},
-    {name:"보통", color:"#9a86c8"},
-    {name:"지침", color:"#6b8fc7"},
-    {name:"힘듦", color:"#c96a7a"}
+    {name:"좋음", key:"good", color:"#e8a13a"},
+    {name:"평온", key:"calm", color:"#5da88a"},
+    {name:"보통", key:"normal", color:"#9a86c8"},
+    {name:"지침", key:"tired", color:"#6b8fc7"},
+    {name:"힘듦", key:"hard", color:"#c96a7a"}
   ];
   var DOW = ["일","월","화","수","목","금","토"];
 
@@ -302,55 +315,13 @@
     var d = parseKey(k);
     return d.getFullYear()+"년 "+(d.getMonth()+1)+"월 "+d.getDate()+"일 ("+DOW[d.getDay()]+")";
   }
-  function moodColor(name){
-    for (var i=0;i<MOODS.length;i++) if (MOODS[i].name===name) return MOODS[i].color;
-    return "#9a86c8";
-  }
-  /* 기분 얼굴: 같은 동그라미·같은 선 굵기로 표정만 다르게 그린 SVG */
-  var MOOD_CHEEKS =
-    '<ellipse class="mood-cheek" cx="14.5" cy="28" rx="3.4" ry="2.2"/>' +
-    '<ellipse class="mood-cheek" cx="33.5" cy="28" rx="3.4" ry="2.2"/>';
-  var MOOD_FACES = {
-    "좋음":
-      '<path class="mood-feature" d="M14 20.5 Q17 16.5 20 20.5"/>' +
-      '<path class="mood-feature" d="M28 20.5 Q31 16.5 34 20.5"/>' +
-      '<path class="mood-mouth-fill" d="M16.5 26.5 Q24 37 31.5 26.5 Q24 30.5 16.5 26.5 Z"/>',
-    "평온":
-      '<path class="mood-feature" d="M14 20 Q17 22.8 20 20"/>' +
-      '<path class="mood-feature" d="M28 20 Q31 22.8 34 20"/>' +
-      '<path class="mood-feature" d="M19.5 28.5 Q24 32 28.5 28.5"/>',
-    "보통":
-      '<circle class="mood-dot" cx="17" cy="20.5" r="2.1"/>' +
-      '<circle class="mood-dot" cx="31" cy="20.5" r="2.1"/>' +
-      '<path class="mood-feature" d="M19.5 30 H28.5"/>',
-    "지침":
-      '<path class="mood-feature" d="M14 19.5 L20 21.5"/>' +
-      '<path class="mood-feature" d="M28 21.5 L34 19.5"/>' +
-      '<path class="mood-feature" d="M19 31 Q21.5 29.3 24 31 Q26.5 32.7 29 31"/>' +
-      '<path class="mood-drop" d="M37 9.5 C35.6 11.8 35.2 13.4 37 14.8 C38.8 13.4 38.4 11.8 37 9.5 Z"/>',
-    "힘듦":
-      '<path class="mood-feature" d="M13.5 17.5 L20 15"/>' +
-      '<path class="mood-feature" d="M28 15 L34.5 17.5"/>' +
-      '<circle class="mood-dot" cx="17" cy="21.5" r="2.1"/>' +
-      '<circle class="mood-dot" cx="31" cy="21.5" r="2.1"/>' +
-      '<path class="mood-feature" d="M17.5 33.5 Q24 27 30.5 33.5"/>' +
-      '<path class="mood-drop" d="M36 23.5 C34.7 25.7 34.4 27.2 36 28.5 C37.6 27.2 37.3 25.7 36 23.5 Z"/>'
-  };
-  function makeMoodIcon(name){
-    var icon = document.createElement("span");
-    icon.className = "mood-icon";
-    icon.setAttribute("aria-hidden", "true");
-    icon.innerHTML =
-      '<svg viewBox="0 0 48 48" focusable="false">' +
-      '<circle class="mood-face" cx="24" cy="24" r="20"/>' +
-      MOOD_CHEEKS +
-      (MOOD_FACES[name] || MOOD_FACES["보통"]) +
-      '</svg>';
-    return icon;
+  function moodKey(name){
+    for (var i=0;i<MOODS.length;i++) if (MOODS[i].name===name) return MOODS[i].key;
+    return "normal";
   }
   function makeMoodName(name){
     var label = document.createElement("span");
-    label.className = "mood-name";
+    label.className = "mood-name mood-" + moodKey(name);
     label.textContent = name;
     return label;
   }
@@ -411,10 +382,9 @@
   var moodRow = $("moodRow");
   MOODS.forEach(function(m){
     var b = document.createElement("button");
-    b.type = "button"; b.className = "mood-btn"; b.setAttribute("data-mood", m.name);
+    b.type = "button"; b.className = "mood-btn mood-" + m.key; b.setAttribute("data-mood", m.name);
     b.setAttribute("aria-pressed", "false");
     b.setAttribute("aria-label", "기분 " + m.name);
-    b.appendChild(makeMoodIcon(m.name));
     b.appendChild(makeMoodName(m.name));
     b.addEventListener("click", function(){
       selectedMood = m.name;
@@ -573,7 +543,6 @@
     var meta = $("memoryMeta");
     meta.innerHTML = "";
     meta.appendChild(document.createTextNode(fmtDate(memoryKey) + " ·"));
-    meta.appendChild(makeMoodIcon(e.mood));
     meta.appendChild(makeMoodName(e.mood));
     card.hidden = false;
     $("memoryBtn").style.display = keys.length > 1 ? "" : "none";
@@ -616,7 +585,10 @@
         num.textContent = day;
         btn.appendChild(num);
         if (entry) {
-          btn.appendChild(makeMoodIcon(entry.mood));
+          var moodText = document.createElement("span");
+          moodText.className = "cal-mood mood-" + moodKey(entry.mood);
+          moodText.textContent = entry.mood;
+          btn.appendChild(moodText);
         }
         if (d > today) {
           btn.disabled = true;
@@ -665,8 +637,7 @@
     MOODS.forEach(function(m){ if (counts[m.name] > max) max = counts[m.name]; });
     MOODS.forEach(function(m){
       var row = document.createElement("div"); row.className = "sum-row";
-      var name = document.createElement("span"); name.className = "name";
-      name.appendChild(makeMoodIcon(m.name));
+      var name = document.createElement("span"); name.className = "name mood-" + m.key;
       name.appendChild(makeMoodName(m.name));
       var bar = document.createElement("div"); bar.className = "sum-bar";
       var fill = document.createElement("div"); fill.className = "sum-fill";
@@ -684,11 +655,14 @@
   var filterRow = $("filterRow");
   ["전체"].concat(MOODS.map(function(m){ return m.name; })).forEach(function(name){
     var b = document.createElement("button");
-    b.type = "button"; b.className = "filter-btn";
+    b.type = "button";
+    b.className = "filter-btn" + (name === "전체" ? "" : " mood-" + moodKey(name));
     if (name === "전체") {
-      b.appendChild(makeMoodName(name));
+      var allLabel = document.createElement("span");
+      allLabel.className = "mood-name";
+      allLabel.textContent = name;
+      b.appendChild(allLabel);
     } else {
-      b.appendChild(makeMoodIcon(name));
       b.appendChild(makeMoodName(name));
     }
     b.setAttribute("aria-label", name === "전체" ? "전체 보기" : "기분 " + name + "만 보기");
@@ -727,7 +701,8 @@
       var btn = document.createElement("button");
       btn.type = "button"; btn.className = "entry";
       var dateLine = document.createElement("span"); dateLine.className = "entry-date";
-      dateLine.appendChild(document.createTextNode(fmtDate(k) + " · " + e.mood));
+      dateLine.appendChild(document.createTextNode(fmtDate(k) + " · "));
+      dateLine.appendChild(makeMoodName(e.mood));
       var text = document.createElement("div"); text.className = "entry-text"; text.textContent = e.text;
       btn.appendChild(dateLine); btn.appendChild(text);
       btn.addEventListener("click", function(){
