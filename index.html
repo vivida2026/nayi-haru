@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#6d5a9e">
+<meta name="description" content="하루 한 줄, 나의 하루를 적는 일기">
+<title>나의 하루</title>
+<link rel="icon" type="image/png" sizes="192x192" href="https://vivida2026.github.io/nayi-haru/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="https://vivida2026.github.io/nayi-haru/icon-180.png">
+<link rel="manifest" href="https://vivida2026.github.io/nayi-haru/manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="나의 하루">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#f2edf8; --card:#ffffff; --ink:#332a4a; --sub:#7a6f96;
+    --accent:#6d5a9e; --accent-deep:#55447f; --soft:#e6def4; --soft2:#efe9f9;
+    --line:#e2d9f2; --danger:#b84a5e; --shadow:0 6px 24px rgba(85,68,127,.10);
+    --fs:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1d1829; --card:#292136; --ink:#efeaf9; --sub:#b3a6cf;
+      --accent:#a793d6; --accent-deep:#c3b2e8; --soft:#3a2f52; --soft2:#332a47;
+      --line:#40355c; --danger:#e08a99; --shadow:0 6px 24px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{font-size:var(--fs)}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    line-height:1.55; -webkit-text-size-adjust:100%;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button{font:inherit; cursor:pointer; min-height:2.25rem}
+  .wrap{max-width:640px; margin:0 auto; padding:1.1rem 1rem 3rem}
+
+  /* header */
+  .topbar{display:flex; align-items:center; justify-content:flex-end; gap:.5rem; min-height:2.25rem}
+  .byline{font-size:.78rem; color:var(--sub); letter-spacing:.02em}
+  .ghost-btn{
+    border:1px solid var(--line); background:var(--card); color:var(--accent-deep);
+    border-radius:999px; padding:.3rem .85rem; font-size:.85rem; font-weight:600;
+  }
+  .ghost-btn:active{background:var(--soft2)}
+  h1{font-size:1.9rem; margin:.35rem 0 0; color:var(--accent-deep); letter-spacing:-.02em}
+  .today-line{color:var(--sub); font-size:.95rem; margin:.15rem 0 0}
+  .streak{
+    display:inline-block; margin-top:.6rem; background:var(--soft); color:var(--accent-deep);
+    border-radius:999px; padding:.25rem .8rem; font-size:.85rem; font-weight:700;
+  }
+  .streak[hidden]{display:none}
+
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:1.15rem;
+    box-shadow:var(--shadow); padding:1.1rem; margin-top:1rem;
+  }
+  .card h2{font-size:1.05rem; margin:0 0 .7rem; color:var(--accent-deep)}
+  .card-head{display:flex; align-items:center; justify-content:space-between; gap:.5rem}
+  .card-head h2{margin:0}
+
+  /* writer */
+  .sel-date{font-size:1.02rem; font-weight:700}
+  .sel-date .tag{
+    font-size:.75rem; font-weight:700; color:var(--accent-deep); background:var(--soft);
+    border-radius:999px; padding:.12rem .55rem; margin-left:.45rem; vertical-align:.12em;
+  }
+  textarea{
+    width:100%; margin-top:.7rem; border:1px solid var(--line); border-radius:.85rem;
+    background:var(--soft2); color:var(--ink); font:inherit; font-size:1.02rem;
+    padding:.85rem .95rem; min-height:6.2rem; resize:vertical; line-height:1.6;
+  }
+  textarea:focus{outline:2px solid var(--accent); outline-offset:1px; background:var(--card)}
+  textarea::placeholder{color:var(--sub)}
+  .counter-row{display:flex; justify-content:space-between; align-items:center; margin-top:.35rem; font-size:.82rem; color:var(--sub)}
+  .draft-note{color:var(--accent-deep); font-weight:600}
+  .mood-label{font-size:.88rem; color:var(--sub); margin:1rem 0 .45rem; font-weight:600}
+  .mood-row{display:flex; flex-wrap:wrap; gap:.45rem}
+  .mood-btn{
+    border:1.5px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:999px; padding:.42rem .9rem; font-size:.92rem; font-weight:600;
+    display:inline-flex; align-items:center; gap:.42rem; min-height:2.5rem;
+  }
+  .mood-btn .dot{width:.62rem; height:.62rem; border-radius:50%; flex:none}
+  .mood-btn[aria-pressed="true"]{border-color:var(--accent); background:var(--soft2); color:var(--accent-deep)}
+  .actions{display:flex; gap:.55rem; margin-top:1.05rem}
+  .save-btn{
+    flex:1; border:none; border-radius:.85rem; background:var(--accent); color:#fff;
+    font-size:1.02rem; font-weight:700; padding:.8rem 1rem; min-height:3rem;
+  }
+  @media (prefers-color-scheme: dark){ .save-btn{color:#241b38} }
+  .save-btn:active{background:var(--accent-deep)}
+  .save-btn:disabled{opacity:.45; cursor:default}
+  .delete-btn{
+    border:1px solid var(--line); background:var(--card); color:var(--danger);
+    border-radius:.85rem; padding:.8rem 1rem; font-weight:700; min-height:3rem;
+  }
+  .delete-btn.confirm{background:var(--danger); color:#fff; border-color:var(--danger)}
+  .delete-btn[hidden]{display:none}
+
+  /* font size */
+  .font-row{display:flex; align-items:center; gap:.45rem; margin-top:1rem; flex-wrap:wrap}
+  .font-row span{font-size:.85rem; color:var(--sub); font-weight:600; margin-right:.15rem}
+  .font-btn{
+    border:1px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:999px; padding:.3rem .8rem; font-size:.85rem; font-weight:600;
+  }
+  .font-btn[aria-pressed="true"]{background:var(--accent); color:#fff; border-color:var(--accent)}
+  @media (prefers-color-scheme: dark){ .font-btn[aria-pressed="true"]{color:#241b38} }
+
+  /* memory */
+  .memory-card{background:var(--soft2)}
+  .memory-text{font-size:1.08rem; line-height:1.65; margin:.2rem 0 .5rem; word-break:keep-all}
+  .memory-meta{font-size:.85rem; color:var(--sub)}
+  .memory-card[hidden]{display:none}
+
+  /* calendar */
+  .cal-nav{display:flex; align-items:center; gap:.4rem}
+  .cal-nav button{
+    width:2.4rem; height:2.4rem; border-radius:50%; border:1px solid var(--line);
+    background:var(--card); color:var(--accent-deep); font-size:1.05rem; font-weight:700; padding:0;
+  }
+  .cal-nav button:disabled{opacity:.3; cursor:default}
+  .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:.22rem; margin-top:.8rem}
+  .cal-dow{text-align:center; font-size:.78rem; color:var(--sub); font-weight:700; padding:.2rem 0}
+  .cal-dow.sun{color:var(--danger)}
+  .cal-day{
+    position:relative; border:none; background:transparent; color:var(--ink);
+    border-radius:.7rem; min-height:2.9rem; font-size:.95rem; padding:.35rem 0 1rem;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:.14rem;
+  }
+  .cal-day .dot{width:.45rem; height:.45rem; border-radius:50%}
+  .cal-day.today{box-shadow:inset 0 0 0 1.5px var(--accent); font-weight:800}
+  .cal-day.selected{background:var(--accent); color:#fff; font-weight:800}
+  @media (prefers-color-scheme: dark){ .cal-day.selected{color:#241b38} }
+  .cal-day:disabled{color:var(--sub); opacity:.38; cursor:default}
+  .cal-day.empty{visibility:hidden}
+
+  /* summary */
+  .sum-row{display:flex; align-items:center; gap:.6rem; margin-top:.5rem; font-size:.92rem}
+  .sum-row .name{width:3.2rem; flex:none; display:inline-flex; align-items:center; gap:.4rem; font-weight:600}
+  .sum-row .dot{width:.6rem; height:.6rem; border-radius:50%; flex:none}
+  .sum-bar{flex:1; height:.65rem; background:var(--soft2); border-radius:999px; overflow:hidden}
+  .sum-fill{height:100%; border-radius:999px; min-width:0}
+  .sum-row .count{width:2.6rem; text-align:right; color:var(--sub); flex:none}
+  .empty-note{color:var(--sub); font-size:.92rem; margin:.3rem 0 0}
+
+  /* list */
+  .filter-row{display:flex; flex-wrap:wrap; gap:.45rem; margin-bottom:.4rem}
+  .filter-btn{
+    border:1.5px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:999px; padding:.32rem .85rem; font-size:.88rem; font-weight:600; min-height:2.4rem;
+  }
+  .filter-btn[aria-pressed="true"]{background:var(--accent); color:#fff; border-color:var(--accent)}
+  @media (prefers-color-scheme: dark){ .filter-btn[aria-pressed="true"]{color:#241b38} }
+  .entry{
+    display:block; width:100%; text-align:left; border:none; background:transparent; color:var(--ink);
+    padding:.75rem .25rem; border-bottom:1px solid var(--line); min-height:2.75rem;
+  }
+  .entry:last-child{border-bottom:none}
+  .entry-date{font-size:.82rem; color:var(--sub); font-weight:700; display:flex; align-items:center; gap:.45rem}
+  .entry-date .dot{width:.55rem; height:.55rem; border-radius:50%}
+  .entry-text{font-size:1rem; margin-top:.18rem; line-height:1.55; word-break:keep-all}
+
+  .download-btn{
+    width:100%; border:1.5px solid var(--accent); background:var(--card); color:var(--accent-deep);
+    border-radius:.85rem; padding:.8rem 1rem; font-weight:700; font-size:.98rem; min-height:3rem; margin-top:1rem;
+  }
+  .download-btn:disabled{opacity:.45; cursor:default}
+  .foot-note{text-align:center; color:var(--sub); font-size:.82rem; margin-top:1.4rem}
+
+  .toast{
+    position:fixed; left:50%; bottom:calc(1.4rem + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translateX(-50%) translateY(1rem); background:var(--accent-deep); color:#fff;
+    padding:.7rem 1.2rem; border-radius:999px; font-size:.92rem; font-weight:600;
+    opacity:0; pointer-events:none; transition:opacity .25s, transform .25s; z-index:50;
+    max-width:calc(100vw - 2rem); text-align:center; box-shadow:var(--shadow);
+  }
+  @media (prefers-color-scheme: dark){ .toast{background:var(--soft); color:var(--ink)} }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+  @media (prefers-reduced-motion: reduce){ .toast{transition:none} }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="topbar">
+    <button type="button" class="ghost-btn" id="shareBtn">공유하기</button>
+    <span class="byline">by 정원</span>
+  </div>
+
+  <h1>나의 하루</h1>
+  <p class="today-line" id="todayLine"></p>
+  <span class="streak" id="streakBadge" hidden></span>
+
+  <!-- 쓰기 -->
+  <section class="card" aria-label="하루 한 줄 쓰기">
+    <div class="sel-date"><span id="selDateLabel"></span><span class="tag" id="selDateTag" hidden></span></div>
+    <textarea id="entryText" maxlength="200" placeholder="오늘 하루는 어땠나요? 한 줄로 적어보세요." aria-label="하루 한 줄"></textarea>
+    <div class="counter-row">
+      <span class="draft-note" id="draftNote"></span>
+      <span id="counter">0/200</span>
+    </div>
+    <p class="mood-label">오늘의 기분</p>
+    <div class="mood-row" id="moodRow" role="group" aria-label="기분 선택"></div>
+    <div class="actions">
+      <button type="button" class="save-btn" id="saveBtn">한 줄 남기기</button>
+      <button type="button" class="delete-btn" id="deleteBtn" hidden>삭제</button>
+    </div>
+    <div class="font-row">
+      <span>글자 크기</span>
+      <button type="button" class="font-btn" data-font="normal" aria-pressed="true">보통</button>
+      <button type="button" class="font-btn" data-font="large" aria-pressed="false">크게</button>
+      <button type="button" class="font-btn" data-font="xlarge" aria-pressed="false">더 크게</button>
+    </div>
+  </section>
+
+  <!-- 문득, 그날의 한 줄 -->
+  <section class="card memory-card" id="memoryCard" hidden aria-label="문득, 그날의 한 줄">
+    <div class="card-head">
+      <h2>문득, 그날의 한 줄</h2>
+      <button type="button" class="ghost-btn" id="memoryBtn">다른 한 줄</button>
+    </div>
+    <p class="memory-text" id="memoryText"></p>
+    <p class="memory-meta" id="memoryMeta"></p>
+  </section>
+
+  <!-- 달력 -->
+  <section class="card" aria-label="달력">
+    <div class="card-head">
+      <h2 id="calTitle"></h2>
+      <div class="cal-nav">
+        <button type="button" id="prevMonth" aria-label="이전 달">‹</button>
+        <button type="button" id="nextMonth" aria-label="다음 달">›</button>
+      </div>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  </section>
+
+  <!-- 이번 달 기분 요약 -->
+  <section class="card" aria-label="이번 달 기분 요약">
+    <h2 id="summaryTitle">이번 달 기분 요약</h2>
+    <div id="summaryBody"></div>
+  </section>
+
+  <!-- 지난 한 줄 -->
+  <section class="card" aria-label="지난 한 줄">
+    <h2>지난 한 줄</h2>
+    <div class="filter-row" id="filterRow" role="group" aria-label="기분 필터"></div>
+    <div id="entryList"></div>
+    <button type="button" class="download-btn" id="downloadBtn">일기 전체 내려받기</button>
+  </section>
+
+  <p class="foot-note">기록은 이 폰 브라우저에만 저장돼요.</p>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "nayi-haru-v1";
+  var MOODS = [
+    {name:"좋음", color:"#e8a13a"},
+    {name:"평온", color:"#5da88a"},
+    {name:"보통", color:"#9a86c8"},
+    {name:"지침", color:"#6b8fc7"},
+    {name:"힘듦", color:"#c96a7a"}
+  ];
+  var DOW = ["일","월","화","수","목","금","토"];
+
+  function $(id){ return document.getElementById(id); }
+  function pad(n){ return (n<10?"0":"")+n; }
+  function keyOf(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+  function parseKey(k){ var p=k.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+  function fmtDate(k){
+    var d = parseKey(k);
+    return d.getFullYear()+"년 "+(d.getMonth()+1)+"월 "+d.getDate()+"일 ("+DOW[d.getDay()]+")";
+  }
+  function moodColor(name){
+    for (var i=0;i<MOODS.length;i++) if (MOODS[i].name===name) return MOODS[i].color;
+    return "#9a86c8";
+  }
+
+  var today = new Date(); today.setHours(0,0,0,0);
+  var todayKey = keyOf(today);
+
+  var store = { entries:{}, drafts:{}, font:"normal" };
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        store.entries = parsed.entries || {};
+        store.drafts = parsed.drafts || {};
+        store.font = parsed.font || "normal";
+      }
+    }
+  } catch(e) {}
+  function persist(){
+    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e) {}
+  }
+
+  var selectedKey = todayKey;
+  var selectedMood = "보통";
+  var filter = "전체";
+  var calYear = today.getFullYear(), calMonth = today.getMonth();
+  var deleteArmed = false, deleteTimer = null;
+  var memoryKey = null;
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+  }
+
+  /* ---------- 글자 크기 ---------- */
+  var FONT_SIZES = { normal:"16px", large:"18px", xlarge:"20px" };
+  function applyFont(){
+    document.documentElement.style.setProperty("--fs", FONT_SIZES[store.font] || "16px");
+    var btns = document.querySelectorAll(".font-btn");
+    for (var i=0;i<btns.length;i++){
+      btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-font")===store.font ? "true" : "false");
+    }
+  }
+  var fontBtns = document.querySelectorAll(".font-btn");
+  for (var fi=0; fi<fontBtns.length; fi++){
+    fontBtns[fi].addEventListener("click", function(){
+      store.font = this.getAttribute("data-font");
+      persist(); applyFont();
+    });
+  }
+
+  /* ---------- 기분 버튼 ---------- */
+  var moodRow = $("moodRow");
+  MOODS.forEach(function(m){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "mood-btn"; b.setAttribute("data-mood", m.name);
+    b.setAttribute("aria-pressed", "false");
+    var dot = document.createElement("span"); dot.className = "dot"; dot.style.background = m.color;
+    b.appendChild(dot);
+    b.appendChild(document.createTextNode(m.name));
+    b.addEventListener("click", function(){
+      selectedMood = m.name;
+      renderMoodButtons();
+      saveDraft();
+    });
+    moodRow.appendChild(b);
+  });
+  function renderMoodButtons(){
+    var btns = moodRow.querySelectorAll(".mood-btn");
+    for (var i=0;i<btns.length;i++){
+      btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-mood")===selectedMood ? "true" : "false");
+    }
+  }
+
+  /* ---------- 쓰기 영역 ---------- */
+  var textarea = $("entryText");
+
+  function currentDraftDiffers(){
+    var saved = store.entries[selectedKey];
+    var text = textarea.value;
+    if (!saved) return text.trim() !== "" || selectedMood !== "보통";
+    return text !== saved.text || selectedMood !== saved.mood;
+  }
+  function saveDraft(){
+    if (currentDraftDiffers() && textarea.value.trim() !== "") {
+      store.drafts[selectedKey] = { text: textarea.value, mood: selectedMood };
+    } else if (currentDraftDiffers() && store.entries[selectedKey]) {
+      store.drafts[selectedKey] = { text: textarea.value, mood: selectedMood };
+    } else {
+      delete store.drafts[selectedKey];
+    }
+    persist();
+    renderDraftNote();
+  }
+  function renderDraftNote(){
+    var has = !!store.drafts[selectedKey];
+    $("draftNote").textContent = has ? "쓰다 만 글이 임시 보관돼 있어요" : "";
+  }
+  function renderCounter(){
+    $("counter").textContent = textarea.value.length + "/200";
+  }
+  textarea.addEventListener("input", function(){
+    renderCounter();
+    saveDraft();
+    renderSaveBtn();
+  });
+
+  function renderSaveBtn(){
+    var saved = store.entries[selectedKey];
+    var btn = $("saveBtn");
+    btn.textContent = saved ? "수정하기" : "한 줄 남기기";
+    btn.disabled = textarea.value.trim() === "";
+    var del = $("deleteBtn");
+    del.hidden = !saved;
+    if (!deleteArmed) { del.textContent = "삭제"; del.classList.remove("confirm"); }
+  }
+
+  function loadDate(key){
+    selectedKey = key;
+    deleteArmed = false; clearTimeout(deleteTimer);
+    var draft = store.drafts[key];
+    var saved = store.entries[key];
+    if (draft) {
+      textarea.value = draft.text || "";
+      selectedMood = draft.mood || "보통";
+    } else if (saved) {
+      textarea.value = saved.text || "";
+      selectedMood = saved.mood || "보통";
+    } else {
+      textarea.value = "";
+      selectedMood = "보통";
+    }
+    $("selDateLabel").textContent = fmtDate(key);
+    var tag = $("selDateTag");
+    if (key === todayKey) { tag.textContent = "오늘"; tag.hidden = false; }
+    else if (saved) { tag.textContent = "기록 있음"; tag.hidden = false; }
+    else { tag.hidden = true; }
+    renderMoodButtons();
+    renderCounter();
+    renderDraftNote();
+    renderSaveBtn();
+    renderCalendar();
+  }
+
+  $("saveBtn").addEventListener("click", function(){
+    var text = textarea.value.trim();
+    if (!text) { toast("한 줄을 먼저 적어주세요"); return; }
+    var isNew = !store.entries[selectedKey];
+    store.entries[selectedKey] = { text: text, mood: selectedMood, updatedAt: Date.now() };
+    delete store.drafts[selectedKey];
+    persist();
+    loadDate(selectedKey);
+    renderAll();
+    toast(isNew ? "한 줄을 남겼어요" : "수정했어요");
+  });
+
+  $("deleteBtn").addEventListener("click", function(){
+    var btn = $("deleteBtn");
+    if (!deleteArmed) {
+      deleteArmed = true;
+      btn.textContent = "정말 지울까요?";
+      btn.classList.add("confirm");
+      deleteTimer = setTimeout(function(){
+        deleteArmed = false;
+        btn.textContent = "삭제"; btn.classList.remove("confirm");
+      }, 3500);
+      return;
+    }
+    clearTimeout(deleteTimer);
+    deleteArmed = false;
+    delete store.entries[selectedKey];
+    delete store.drafts[selectedKey];
+    persist();
+    loadDate(selectedKey);
+    renderAll();
+    toast("지웠어요");
+  });
+
+  /* ---------- 연속 기록 ---------- */
+  function renderStreak(){
+    var badge = $("streakBadge");
+    var cursor = new Date(today);
+    if (!store.entries[keyOf(cursor)]) cursor.setDate(cursor.getDate()-1);
+    var streak = 0;
+    while (store.entries[keyOf(cursor)]) {
+      streak++;
+      cursor.setDate(cursor.getDate()-1);
+    }
+    if (streak >= 2) {
+      badge.textContent = streak + "일 연속 기록 중";
+      badge.hidden = false;
+    } else if (store.entries[todayKey]) {
+      badge.textContent = "오늘의 한 줄을 남겼어요";
+      badge.hidden = false;
+    } else {
+      badge.hidden = true;
+    }
+  }
+
+  /* ---------- 문득, 그날의 한 줄 ---------- */
+  function pastKeys(){
+    return Object.keys(store.entries).filter(function(k){ return k < todayKey; }).sort();
+  }
+  function renderMemory(forceNew){
+    var card = $("memoryCard");
+    var keys = pastKeys();
+    if (keys.length === 0) { card.hidden = true; memoryKey = null; return; }
+    if (forceNew || !memoryKey || !store.entries[memoryKey]) {
+      var pool = keys.filter(function(k){ return k !== memoryKey; });
+      if (pool.length === 0) pool = keys;
+      memoryKey = pool[Math.floor(Math.random()*pool.length)];
+    }
+    var e = store.entries[memoryKey];
+    $("memoryText").textContent = e.text;
+    $("memoryMeta").textContent = fmtDate(memoryKey) + " · 기분 " + e.mood;
+    card.hidden = false;
+    $("memoryBtn").style.display = keys.length > 1 ? "" : "none";
+  }
+  $("memoryBtn").addEventListener("click", function(){ renderMemory(true); });
+
+  /* ---------- 달력 ---------- */
+  function renderCalendar(){
+    $("calTitle").textContent = calYear + "년 " + (calMonth+1) + "월";
+    var isCurrentMonth = (calYear === today.getFullYear() && calMonth === today.getMonth());
+    $("nextMonth").disabled = isCurrentMonth;
+    var grid = $("calGrid");
+    grid.innerHTML = "";
+    DOW.forEach(function(d, i){
+      var el = document.createElement("div");
+      el.className = "cal-dow" + (i===0 ? " sun" : "");
+      el.textContent = d;
+      grid.appendChild(el);
+    });
+    var first = new Date(calYear, calMonth, 1);
+    var startDow = first.getDay();
+    var daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+    for (var i=0;i<startDow;i++){
+      var empty = document.createElement("div");
+      empty.className = "cal-day empty";
+      grid.appendChild(empty);
+    }
+    for (var day=1; day<=daysInMonth; day++){
+      (function(day){
+        var d = new Date(calYear, calMonth, day);
+        var k = keyOf(d);
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cal-day";
+        if (k === todayKey) btn.classList.add("today");
+        if (k === selectedKey) btn.classList.add("selected");
+        btn.setAttribute("aria-label", fmtDate(k));
+        var num = document.createElement("span");
+        num.textContent = day;
+        btn.appendChild(num);
+        var entry = store.entries[k];
+        if (entry) {
+          var dot = document.createElement("span");
+          dot.className = "dot";
+          dot.style.background = (k === selectedKey) ? "#fff" : moodColor(entry.mood);
+          btn.appendChild(dot);
+        }
+        if (d > today) {
+          btn.disabled = true;
+        } else {
+          btn.addEventListener("click", function(){ loadDate(k); });
+        }
+        grid.appendChild(btn);
+      })(day);
+    }
+  }
+  $("prevMonth").addEventListener("click", function(){
+    calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; }
+    renderCalendar(); renderSummary();
+  });
+  $("nextMonth").addEventListener("click", function(){
+    if (calYear === today.getFullYear() && calMonth === today.getMonth()) return;
+    calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; }
+    renderCalendar(); renderSummary();
+  });
+
+  /* ---------- 기분 요약 (달력에서 보는 달 기준) ---------- */
+  function renderSummary(){
+    var prefix = calYear + "-" + pad(calMonth+1) + "-";
+    var counts = {}; var total = 0;
+    MOODS.forEach(function(m){ counts[m.name] = 0; });
+    Object.keys(store.entries).forEach(function(k){
+      if (k.indexOf(prefix) === 0) {
+        var mood = store.entries[k].mood;
+        if (counts.hasOwnProperty(mood)) counts[mood]++;
+        total++;
+      }
+    });
+    var isThisMonth = (calYear === today.getFullYear() && calMonth === today.getMonth());
+    $("summaryTitle").textContent = (isThisMonth ? "이번 달" : (calMonth+1) + "월") + " 기분 요약" +
+      (total > 0 ? " · " + total + "일 기록" : "");
+    var body = $("summaryBody");
+    body.innerHTML = "";
+    if (total === 0) {
+      var p = document.createElement("p");
+      p.className = "empty-note";
+      p.textContent = "아직 기록이 없어요. 오늘의 한 줄부터 남겨보세요.";
+      body.appendChild(p);
+      return;
+    }
+    var max = 0;
+    MOODS.forEach(function(m){ if (counts[m.name] > max) max = counts[m.name]; });
+    MOODS.forEach(function(m){
+      var row = document.createElement("div"); row.className = "sum-row";
+      var name = document.createElement("span"); name.className = "name";
+      var dot = document.createElement("span"); dot.className = "dot"; dot.style.background = m.color;
+      name.appendChild(dot); name.appendChild(document.createTextNode(m.name));
+      var bar = document.createElement("div"); bar.className = "sum-bar";
+      var fill = document.createElement("div"); fill.className = "sum-fill";
+      fill.style.background = m.color;
+      fill.style.width = (max ? Math.round(counts[m.name]/max*100) : 0) + "%";
+      bar.appendChild(fill);
+      var count = document.createElement("span"); count.className = "count";
+      count.textContent = counts[m.name] + "일";
+      row.appendChild(name); row.appendChild(bar); row.appendChild(count);
+      body.appendChild(row);
+    });
+  }
+
+  /* ---------- 지난 한 줄 ---------- */
+  var filterRow = $("filterRow");
+  ["전체"].concat(MOODS.map(function(m){ return m.name; })).forEach(function(name){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "filter-btn"; b.textContent = name;
+    b.setAttribute("data-filter", name);
+    b.setAttribute("aria-pressed", name === filter ? "true" : "false");
+    b.addEventListener("click", function(){
+      filter = name;
+      var btns = filterRow.querySelectorAll(".filter-btn");
+      for (var i=0;i<btns.length;i++){
+        btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-filter")===filter ? "true" : "false");
+      }
+      renderList();
+    });
+    filterRow.appendChild(b);
+  });
+
+  function renderList(){
+    var list = $("entryList");
+    list.innerHTML = "";
+    var keys = Object.keys(store.entries).sort().reverse();
+    if (filter !== "전체") {
+      keys = keys.filter(function(k){ return store.entries[k].mood === filter; });
+    }
+    $("downloadBtn").disabled = Object.keys(store.entries).length === 0;
+    if (keys.length === 0) {
+      var p = document.createElement("p");
+      p.className = "empty-note";
+      p.textContent = filter === "전체"
+        ? "아직 남긴 한 줄이 없어요."
+        : "기분이 '" + filter + "'인 날이 아직 없어요.";
+      list.appendChild(p);
+      return;
+    }
+    keys.forEach(function(k){
+      var e = store.entries[k];
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "entry";
+      var dateLine = document.createElement("span"); dateLine.className = "entry-date";
+      var dot = document.createElement("span"); dot.className = "dot"; dot.style.background = moodColor(e.mood);
+      dateLine.appendChild(dot);
+      dateLine.appendChild(document.createTextNode(fmtDate(k) + " · " + e.mood));
+      var text = document.createElement("div"); text.className = "entry-text"; text.textContent = e.text;
+      btn.appendChild(dateLine); btn.appendChild(text);
+      btn.addEventListener("click", function(){
+        var d = parseKey(k);
+        calYear = d.getFullYear(); calMonth = d.getMonth();
+        loadDate(k);
+        renderSummary();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      list.appendChild(btn);
+    });
+  }
+
+  /* ---------- 내려받기 ---------- */
+  $("downloadBtn").addEventListener("click", function(){
+    var keys = Object.keys(store.entries).sort();
+    if (keys.length === 0) { toast("내려받을 기록이 아직 없어요"); return; }
+    var lines = ["나의 하루", ""];
+    keys.forEach(function(k){
+      var e = store.entries[k];
+      lines.push(fmtDate(k) + " · 기분 " + e.mood);
+      lines.push(e.text);
+      lines.push("");
+    });
+    var blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "나의하루-" + todayKey + ".txt";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    toast("일기를 파일로 내려받았어요");
+  });
+
+  /* ---------- 공유하기 ---------- */
+  /* 깃허브에 올린 뒤에는 SHARE_URL에 그 주소를 넣으면 링크까지 공유돼요. */
+  var SHARE_URL = "https://vivida2026.github.io/nayi-haru/";
+  $("shareBtn").addEventListener("click", function(){
+    var shareData = { title: "나의 하루", text: "하루 한 줄, 나의 하루를 적는 일기" };
+    if (SHARE_URL) shareData.url = SHARE_URL;
+    if (navigator.share) {
+      navigator.share(shareData).catch(function(){});
+    } else if (SHARE_URL && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(SHARE_URL).then(function(){
+        toast("링크를 복사했어요");
+      }).catch(function(){ toast("공유를 지원하지 않는 브라우저예요"); });
+    } else {
+      toast("공유를 지원하지 않는 브라우저예요");
+    }
+  });
+
+  function renderAll(){
+    renderStreak();
+    renderMemory(false);
+    renderCalendar();
+    renderSummary();
+    renderList();
+  }
+
+  /* ---------- 시작 ---------- */
+  $("todayLine").textContent = fmtDate(todayKey);
+  applyFont();
+  loadDate(todayKey);
+  renderAll();
+})();
+</script>
+</body>
+</html>
